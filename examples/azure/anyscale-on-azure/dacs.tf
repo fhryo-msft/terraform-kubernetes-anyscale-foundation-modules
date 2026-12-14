@@ -1,3 +1,15 @@
+###############################################################################
+# DACS – distributed accelerator for cloud storage (opt-in preview)
+#
+# Installs the managed AKS extension only; no Cache resource or client. The
+# on-demand CPU pool (aks.tf) is labeled for DACS when enable_dacs is true.
+#
+# The 1.35+ precondition reads the cluster's actual version. This example does
+# not pin kubernetes_version, so it inherits the AKS regional default. If DACS
+# is enabled in the same apply that creates the cluster, the version is unknown
+# at plan time and the check runs at apply time, after the cluster exists. Use
+# the staged flow in DACS.md (base stack first, then enable_dacs) to fail early.
+###############################################################################
 locals {
   dacs_aks_version = split(".", azurerm_kubernetes_cluster.aks.kubernetes_version)
 }
@@ -34,9 +46,4 @@ resource "azurerm_kubernetes_cluster_extension" "dacs" {
   }
 
   depends_on = [azurerm_kubernetes_cluster_node_pool.ondemand_cpu]
-}
-
-moved {
-  from = module.dacs[0].azurerm_kubernetes_cluster_extension.dacs
-  to   = azurerm_kubernetes_cluster_extension.dacs[0]
 }

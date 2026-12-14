@@ -136,7 +136,6 @@ resource "azurerm_kubernetes_cluster_node_pool" "ondemand_cpu" {
 
   vm_size        = var.cpu_vm_size
   mode           = "User"
-  os_type        = var.enable_dacs ? "Linux" : null
   vnet_subnet_id = azurerm_subnet.nodes.id
 
   auto_scaling_enabled = true

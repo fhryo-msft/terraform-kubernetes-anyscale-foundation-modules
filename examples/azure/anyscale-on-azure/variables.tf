@@ -1,41 +1,3 @@
-variable "enable_dacs" {
-  description = "Co-locate DACS on the on-demand CPU pool and install the managed preview extension. Requires local NVMe data disks dedicated to DACS; does not create another node pool, a Cache, or an Anyscale client."
-  type        = bool
-  nullable    = false
-  default     = false
-}
-
-variable "dacs_nvme_disks_confirmed" {
-  description = "Confirm that the shared on-demand CPU nodes have local NVMe data disks dedicated to DACS. Managed prerequisites can format those disks."
-  type        = bool
-  nullable    = false
-  default     = false
-}
-
-variable "dacs_min_cpu_nodes" {
-  description = "Minimum on-demand CPU nodes retained while DACS is enabled. Choose at least the planned Cache server count; the shared pool can autoscale up to its existing maximum of 10."
-  type        = number
-  nullable    = false
-  default     = 2
-
-  validation {
-    condition     = var.dacs_min_cpu_nodes >= 1 && var.dacs_min_cpu_nodes <= 10 && var.dacs_min_cpu_nodes == floor(var.dacs_min_cpu_nodes)
-    error_message = "dacs_min_cpu_nodes must be a whole number between 1 and the CPU pool maximum of 10."
-  }
-}
-
-variable "dacs_extension_version" {
-  description = "Pinned DACS managed extension version. Verify availability for the target cluster; changing it replaces the extension."
-  type        = string
-  nullable    = false
-  default     = "0.1.0"
-
-  validation {
-    condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$", var.dacs_extension_version))
-    error_message = "dacs_extension_version must be an explicit semantic version, not a release train or latest."
-  }
-}
-
 variable "azure_subscription_id" {
   description = "(Required) Azure subscription ID"
   type        = string
@@ -194,6 +156,8 @@ variable "cpu_vm_size" {
     dacs_min_cpu_nodes nodes and must use Linux nodes with local NVMe data
     disks, such as Standard_L16s_v3, plus headroom for Ray and cache servers.
     Standard_D8s_v5 is the non-DACS default and has no local NVMe data disks.
+    The spot CPU pool uses the same size, so switching to an L-series SKU also
+    moves spot nodes onto it (spot quota is tracked separately).
   EOT
   type        = string
   default     = "Standard_D8s_v5"
@@ -587,4 +551,47 @@ variable "envoy_gateway" {
     gateway_lb_poll_interval_seconds = optional(number, 10)
   })
   default = {}
+}
+
+###############################################################################
+# DACS (opt-in preview) – distributed accelerator for cloud storage
+# See DACS.md. Shares the on-demand CPU pool; nothing is created when
+# enable_dacs is false.
+###############################################################################
+variable "enable_dacs" {
+  description = "Co-locate DACS on the on-demand CPU pool and install the managed preview extension. Requires local NVMe data disks dedicated to DACS; does not create another node pool, a Cache, or an Anyscale client."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
+variable "dacs_nvme_disks_confirmed" {
+  description = "Confirm that the shared on-demand CPU nodes have local NVMe data disks dedicated to DACS. Managed prerequisites can format those disks."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
+variable "dacs_min_cpu_nodes" {
+  description = "Minimum on-demand CPU nodes retained while DACS is enabled. Choose at least the planned Cache server count; the shared pool can autoscale up to its existing maximum of 10."
+  type        = number
+  nullable    = false
+  default     = 2
+
+  validation {
+    condition     = var.dacs_min_cpu_nodes >= 1 && var.dacs_min_cpu_nodes <= 10 && var.dacs_min_cpu_nodes == floor(var.dacs_min_cpu_nodes)
+    error_message = "dacs_min_cpu_nodes must be a whole number between 1 and the CPU pool maximum of 10."
+  }
+}
+
+variable "dacs_extension_version" {
+  description = "Pinned DACS managed extension version. Verify availability for the target cluster; changing it replaces the extension."
+  type        = string
+  nullable    = false
+  default     = "0.1.0"
+
+  validation {
+    condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$", var.dacs_extension_version))
+    error_message = "dacs_extension_version must be an explicit semantic version, not a release train or latest."
+  }
 }

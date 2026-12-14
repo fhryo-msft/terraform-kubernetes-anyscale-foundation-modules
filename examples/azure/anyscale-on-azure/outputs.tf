@@ -1,16 +1,6 @@
 ###############################################################################
 # Azure infra outputs
 ###############################################################################
-output "dacs_extension_resource_id" {
-  description = "DACS managed extension ARM resource ID, or null when enable_dacs is false."
-  value       = var.enable_dacs ? azurerm_kubernetes_cluster_extension.dacs[0].id : null
-}
-
-output "dacs_current_version" {
-  description = "Installed DACS server version reported by Azure, or null when disabled."
-  value       = var.enable_dacs ? azurerm_kubernetes_cluster_extension.dacs[0].current_version : null
-}
-
 output "azure_resource_group_name" {
   value       = azurerm_resource_group.rg.name
   description = "Name of the Azure Resource Group."
@@ -190,4 +180,17 @@ resource "local_file" "cloud_summary" {
       get_credentials = "az aks get-credentials --resource-group ${azurerm_resource_group.rg.name} --name ${azurerm_kubernetes_cluster.aks.name} --overwrite-existing"
     }
   })
+}
+
+###############################################################################
+# DACS outputs (null when enable_dacs is false)
+###############################################################################
+output "dacs_extension_resource_id" {
+  description = "DACS managed extension ARM resource ID, or null when enable_dacs is false."
+  value       = var.enable_dacs ? azurerm_kubernetes_cluster_extension.dacs[0].id : null
+}
+
+output "dacs_current_version" {
+  description = "Installed DACS server version reported by Azure, or null when disabled."
+  value       = var.enable_dacs ? azurerm_kubernetes_cluster_extension.dacs[0].current_version : null
 }
