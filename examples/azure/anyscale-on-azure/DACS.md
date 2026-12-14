@@ -17,9 +17,17 @@ With DACS enabled, the on-demand CPU pool stops scaling to zero: it keeps at lea
 L-series sizes use the **LSv3 family** vCPU quota, which is 0 by default in many subscriptions, and some subscriptions are restricted from the SKU in some regions. Check both before you start:
 
 ```bash
-az vm list-usage -l <region> --query "[?contains(name.value,'LSv3')]" -o table
-az vm list-skus -l <region> --size Standard_L16s_v3 --query "[].restrictions[].reasonCode" -o tsv
+az vm list-usage --location eastus2 --query "[?contains(name.value,'LSv3')]" --output table
+az vm list-skus \
+  --location eastus2 \
+  --resource-type virtualMachines \
+  --size Standard_L16s_v3 \
+  --all \
+  --query "[?name=='Standard_L16s_v3'].{name:name,restrictions:restrictions}" \
+  --output json
 ```
+
+Replace `eastus2` with your target region. Stop if no SKU record is returned (`[]`). Check the returned location and zone restrictions before deploying. An empty restrictions list doesn't guarantee sufficient quota or available capacity.
 
 Request roughly double the steady-state vCPU (for example 64 for two `Standard_L16s_v3` nodes) so that a pool rotation and some autoscaling have room. `cpu_vm_size` also sets the spot CPU pool's size; spot nodes draw from the separate spot vCPU quota.
 
